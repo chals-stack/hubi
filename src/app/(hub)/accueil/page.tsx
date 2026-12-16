@@ -1,0 +1,88 @@
+import { Badge, Notice } from "@/components/chrome";
+import { formatDateTime } from "@/lib/format";
+import { impactStats, listConventions, upcomingPublic } from "@/lib/queries";
+import { ensureReady } from "@/lib/ready";
+import { readViewer } from "@/lib/session";
+import { roleLabel } from "@/lib/types";
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+  const query = await searchParams;
+  const viewer = await readViewer();
+  const { db } = await ensureReady();
+  const scoped = viewer?.role === "responsable" ? viewer.communityId ?? undefined : undefined;
+  const stats = await impactStats(db, scoped);
+  const upcoming = await upcomingPublic(db, 3);
+  const expiring = viewer?.role === "admin" ? (await listConventions(db)).filter((row) => row.state !== "active") : [];
+  return (
+    <div className="stack">
+      <Notice code={query.erreur} />
+      <header className="hero">
+        <p className="kicker">Institut français du Togo</p>
+        <h1>{viewer ? `Bonjour ${viewer.name.split(" ")[0]}` : "Le hub des communautés"}</h1>
+        <p className="lead">
+          {viewer
+            ? `Vous êtes ${roleLabel(viewer.role).toLowerCase()}. Les chiffres ci-dessous viennent du registre.`
+            : "Agenda et annuaire sont ouverts. Connectez-vous pour inscrire quelqu'un ou tenir le registre."}
+        </p>
+      </header>
+      <section className="stats" aria-label="Chiffres clés">
+        <article className="card pad stat">
+          <strong>{stats.eventsDone}</strong>
+          Séances tenues
+        </article>
+        <article className="card pad stat">
+          <strong>{stats.participants}</strong>
+          Participations
+        </article>
+        <article className="card pad stat">
+          <strong>{stats.youth}</strong>
+          Jeunes rejoints
+        </article>
+        <article className="card pad stat">
+          <strong>{stats.activeCommunities}</strong>
+          Communautés actives
+        </article>
+      </section>
+      <section className="card pad stack">
+        <h2>Prochains rendez-vous</h2>
+        {upcoming.length === 0 ? <p>Rien de prévu pour le moment.</p> : null}
+        {upcoming.map((row) => (
+          <a key={row.event.id} className="event-line" href={`/evenements/${row.event.id}`}>
+            <strong>{row.event.title}</strong>
+            <span className="muted">
+              {formatDateTime(row.event.startsAt)} · {row.communityName}
+            </span>
+          </a>
+        ))}
+        <a className="btn soft" href="/agenda">
+          Ouvrir l'agenda
+        </a>
+      </section>
+      {viewer?.role === "admin" ? (
+        <section className="card pad stack">
+          <h2>Conventions à surveiller</h2>
+          {expiring.length === 0 ? <p>Aucune échéance proche.</p> : null}
+          {expiring.map((row) => (
+            <p key={row.convention.id}>
+              <Badge value={row.state} /> {row.convention.referenceCode} · {row.communityName} · échéance {row.convention.expiresOn}
+            </p>
+          ))}
+          <a className="btn soft" href="/conventions">
+            Ouvrir le registre
+          </a>
+        </section>
+      ) : (
+        <section className="card pad">
+          <h2>Conventions</h2>
+          <p>Le registre des conventions signées est réservé à l'administration de l'Institut.</p>
+        </section>
+      )}
+      {!viewer ? (
+        <a className="btn primary" href="/connexion">
+          Se connecter
+        </a>
+      ) : null}
+      <p className="muted">Données de démonstration, personnes fictives.</p>
+    </div>
+  );
+}
