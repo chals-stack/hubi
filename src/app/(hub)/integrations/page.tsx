@@ -1,6 +1,7 @@
 import { Notice } from "@/components/chrome";
 import { ChatThread } from "@/components/offline";
 import { aiConfigured } from "@/lib/ai";
+import { emailConfigured } from "@/lib/email";
 import { calendarConfigured, discordConfigured, redditConfigured, telegramConfigured, xConfigured } from "@/lib/channels";
 import { notionConfigured, setting, slackConfigured } from "@/lib/integrations";
 import { listIntegrationEvents, listWhatsappMessages, listWhatsappSignups, upcomingPublic } from "@/lib/queries";
@@ -32,7 +33,7 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
       <header>
         <p className="kicker">Intégrations</p>
         <h1>Un hub, pas un outil de plus</h1>
-        <p className="lead">Notion, Slack, WhatsApp, Discord, Reddit, X et Telegram se branchent ici. Sans clé, chaque canal reste en mode démo : l'annonce est notée, rien n'est publié.</p>
+        <p className="lead">Notion, Slack, WhatsApp, Discord, Reddit, X, Telegram et l'e-mail se branchent ici. Sans clé, chaque canal reste en mode démo : l'annonce est notée, rien n'est publié.</p>
       </header>
       <section className="grid-cards two">
         <Status name="Notion" blurb="Fiches et événements." ready={notionConfigured()} missing="NOTION_TOKEN" />
@@ -43,8 +44,14 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
         <Status name="X" blurb="Message court, 280 caractères." ready={xConfigured()} missing="X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN et X_ACCESS_TOKEN_SECRET" />
         <Status name="Telegram" blurb="Annonces de groupe." ready={telegramConfigured()} missing="TELEGRAM_BOT_TOKEN et TELEGRAM_CHAT_ID" />
         <Status name="Agenda" blurb="Partage public, sans clé." ready={calendarConfigured()} missing="" note="Flux /agenda.ics et lien Google Agenda." />
+        <Status name="E-mail" blurb="Invitation, rappel, salle ou compte rendu, depuis l'emploi du temps." ready={emailConfigured()} missing="RESEND_API_KEY, ou SMTP_HOST, SMTP_PORT et EMAIL_FROM" />
         <Status name="Rédaction" blurb="Comptes rendus et récit du bilan." ready={aiConfigured()} missing="AI_GATEWAY_API_KEY" />
       </section>
+      <p>
+        <a className="btn primary" href="/emploi-du-temps">
+          Écrire un e-mail depuis l'emploi du temps
+        </a>
+      </p>
       <section className="card pad stack" id="whatsapp">
         <h2>WhatsApp</h2>
         <p>Le menu est le même que celui du webhook Cloud API. Ici, le numéro de démonstration est {DEMO_WHATSAPP_PHONE}. Aucun message réel n'est envoyé.</p>

@@ -41,6 +41,18 @@ export default async function CommunityPage({ params, searchParams }: { params: 
           </span>
         ))}
       </div>
+      {community.links ? (
+        <ul>
+          {community.links
+            .split(/\s+/)
+            .filter((link) => link.startsWith("https://"))
+            .map((link) => (
+              <li key={link}>
+                <a href={link}>{link.replace(/^https?:\/\//, "")}</a>
+              </li>
+            ))}
+        </ul>
+      ) : null}
       {manage ? (
         <form className="card pad stack" method="post" action={`/api/communautes/${community.id}`}>
           <h2>Mettre à jour la fiche</h2>
@@ -96,7 +108,7 @@ export default async function CommunityPage({ params, searchParams }: { params: 
         <h2>Référents</h2>
         {canSeeReferents(viewer, id) ? (
           <>
-            <p className="muted">Nom, fonction et un seul contact. La case de consentement est obligatoire.</p>
+            <p className="muted">Nom, fonction et un seul contact. La case de consentement est obligatoire. Aucun référent n'est préchargé : les sources publiques ne donnent pas ces contacts.</p>
             {people.map((person) => (
               <p key={person.id}>
                 <strong>{person.fullName}</strong> · {person.roleTitle}

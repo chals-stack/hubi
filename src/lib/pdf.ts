@@ -73,7 +73,7 @@ export async function buildReportPdf(input: { title: string; narrative: string; 
   header(page);
   write(input.title, 18, true);
   y -= 2;
-  write("Document de démonstration. Les personnes citées dans le registre sont fictives.", 10, false, MUTED);
+  write("Les comptes de démonstration sont fictifs. Les communautés et les séances reprennent des informations publiques. Les présences ne sont chiffrées que si elles ont été saisies.", 10, false, MUTED);
   y -= 14;
 
   const kpis: [string, string, string][] = [

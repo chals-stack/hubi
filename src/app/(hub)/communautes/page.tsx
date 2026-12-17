@@ -60,7 +60,7 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
       ) : null}
       <section className="stack">
         <h2>{viewer?.role === "admin" ? "Toutes les fiches" : "Annuaire public"}</h2>
-        <p className="demo-note">Données de démonstration, personnes fictives.</p>
+        <p className="demo-note">Fiches reprises de pages publiques. Les comptes de connexion restent des comptes de démonstration.</p>
         <div className="grid-cards two">
           {shown.filter((row) => viewer?.role !== "responsable" || row.id !== viewer.communityId).length === 0 ? (
             <p className="empty-state">Aucune communauté ne correspond à cette recherche.</p>

@@ -25,6 +25,7 @@ import {
 import { canManageCommunity } from "./session";
 import type { Viewer } from "./types";
 import { formatDateTime } from "./format";
+import { assessSlot, spaceById, spaceFromLocation } from "./hours";
 
 const CONSENT = "J'accepte que ces informations minimales soient enregistrées pour le suivi avec l'Institut français du Togo.";
 
@@ -132,6 +133,8 @@ export async function createEvent(db: AppDb, viewer: Viewer, fields: Record<stri
     return { error: "champs", redirectTo: "/evenements/nouveau" };
   }
   if (endsAt.getTime() <= startsAt.getTime()) return { error: "dates", redirectTo: "/evenements/nouveau" };
+  const createdSpace = spaceById(fields.space)?.id ?? spaceFromLocation(location);
+  if (!assessSlot(createdSpace, startsAt, endsAt).ok) return { error: "horaires", redirectTo: "/evenements/nouveau" };
   const id = crypto.randomUUID();
   await db.insert(events).values({
     id,
@@ -162,6 +165,8 @@ export async function updateEvent(db: AppDb, viewer: Viewer, id: string, fields:
   const endsAt = fields.endsAt ? parseLomeDateTime(fields.endsAt) : current.event.endsAt;
   if (!startsAt || !endsAt) return { error: "champs", redirectTo: `/evenements/${id}` };
   if (endsAt.getTime() <= startsAt.getTime()) return { error: "dates", redirectTo: `/evenements/${id}` };
+  const editedSpace = spaceById(fields.space)?.id ?? spaceFromLocation(clampText(fields.location, 160) || current.event.location);
+  if (!assessSlot(editedSpace, startsAt, endsAt).ok) return { error: "horaires", redirectTo: `/evenements/${id}` };
   const status = fields.status === "planned" || fields.status === "done" || fields.status === "cancelled" ? fields.status : current.event.status;
   await db
     .update(events)

@@ -7,7 +7,7 @@ export function Nav({ items, variant }: { items: { href: string; label: string }
   return (
     <nav className={variant === "top" ? "top-nav" : "bottom"} aria-label={variant === "bottom" ? "Navigation principale" : "Sections"}>
       {items.map((item) => {
-        const inMore = ["/impact", "/integrations", "/conventions", "/journal", "/compte", "/confidentialite", "/hors-ligne", "/connexion"].some(
+        const inMore = ["/impact", "/integrations", "/conventions", "/journal", "/compte", "/confidentialite", "/hors-ligne", "/connexion", "/emploi-du-temps"].some(
           (href) => path === href || path.startsWith(`${href}/`),
         );
         const active =

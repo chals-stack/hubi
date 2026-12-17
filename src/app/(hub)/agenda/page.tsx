@@ -79,7 +79,11 @@ export default async function AgendaPage({
       <header className="page-head">
         <p className="kicker">Agenda</p>
         <h1>Les rendez-vous</h1>
+        <p className="lead">Votre gestion en 3 clics : un créneau, un e-mail déjà écrit, une confirmation.</p>
       </header>
+      <a className="btn primary" href="/emploi-du-temps">
+        Emploi du temps, mardi–samedi
+      </a>
       <p>
         <a href="/agenda.ics">Flux de l'agenda</a>
         {" · "}

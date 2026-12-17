@@ -3,6 +3,7 @@ import { readViewer } from "@/lib/session";
 export default async function MorePage() {
   const viewer = await readViewer();
   const links: [string, string, string][] = [
+    ["/emploi-du-temps", "Emploi du temps", "Mardi–samedi, et e-mail en 3 clics."],
     ["/impact", "Impact et rapport", "Chiffres, récit et export PDF."],
     ["/integrations", "Intégrations", "WhatsApp, Notion, Slack et les autres canaux."],
     ["/compte", "Compte", "Rôle de la session et déconnexion."],

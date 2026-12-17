@@ -25,6 +25,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             : "Agenda et annuaire sont ouverts. Connectez-vous pour inscrire quelqu'un ou tenir le registre."}
         </p>
       </header>
+      <figure className="hero-photo">
+        <img
+          src="/images/ift/facade.jpg"
+          width={474}
+          height={316}
+          alt="Bâtiment bleu de l'Institut français du Togo, fresque et bannière INSTITUT FRANÇAIS Togo"
+        />
+        <figcaption className="muted">Institut français du Togo, Lomé. Avenue du Général de Gaulle.</figcaption>
+      </figure>
+      <section className="card pad stack">
+        <p className="kicker">Votre gestion en 3 clics</p>
+        <h2>De l'emploi du temps à l'e-mail</h2>
+        <ol className="steps">
+          <li>Choisir un créneau du mardi au samedi.</li>
+          <li>Ouvrir « Envoyer un e-mail » : invitation, rappel, salle ou compte rendu déjà remplis.</li>
+          <li>Confirmer. Sans clé Resend ou SMTP, rien ne part et l'envoi est noté.</li>
+        </ol>
+        <a className="btn primary" href="/emploi-du-temps">
+          Ouvrir l'emploi du temps
+        </a>
+      </section>
       <section className="stats" aria-label="Chiffres clés">
         <article className="card pad stat">
           <strong>{stats.eventsDone}</strong>
@@ -87,7 +108,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           Se connecter
         </a>
       ) : null}
-      <p className="muted">Données de démonstration, personnes fictives.</p>
+      <section className="photo-grid two">
+        <figure>
+          <img src="/images/ift/batiments-jardins.jpg" width={1280} height={854} alt="Bâtiments et jardins de l'Institut français du Togo, panneau bleu Institut Français" />
+          <figcaption className="muted">Bâtiments et jardins. © Institut français du Togo</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/ift/novembre-numerique-minecraft.jpg" width={1280} height={824} alt="Visuel de la compétition Minecraft Education, Novembre Numérique et Instant Togo" />
+          <figcaption className="muted">Compétition Minecraft Education, Novembre Numérique. © Institut français du Togo</figcaption>
+        </figure>
+      </section>
+      <p className="muted">Communautés et séances : informations publiques. Les comptes de connexion restent des comptes de démonstration. Les présences ne sont chiffrées que si elles ont été saisies.</p>
     </div>
   );
 }

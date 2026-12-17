@@ -149,6 +149,8 @@ export function errorText(code: string | undefined) {
       return "Une partie des éléments hors ligne n'a pas pu être envoyée.";
     case "service":
       return "Le service n'a pas répondu. Le journal des échanges garde le détail.";
+    case "horaires":
+      return "Ce créneau est hors des horaires publiés pour cet espace. L'accueil et la médiathèque sont ouverts du mardi au samedi. Le lundi est fermé, et le dimanche ne figure pas dans les programmes 2026.";
     default:
       return "";
   }
@@ -188,6 +190,10 @@ export function okText(code: string | undefined) {
       return "L'identifiant de la base Notion est enregistré.";
     case "annonce":
       return "L'annonce est notée. En mode démo, aucun message n'est publié hors de Hubi.";
+    case "courriel":
+      return "L'e-mail est parti. L'envoi est noté dans le journal.";
+    case "courriel-demo":
+      return "Mode démo : le message est enregistré dans Hubi. Aucun e-mail n'est parti.";
     default:
       return "";
   }

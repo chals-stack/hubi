@@ -35,6 +35,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         </div>
         <p className="lead">{row.event.summary}</p>
       </header>
+      <EventPhoto title={row.event.title} location={row.event.location} />
       <p>
         {formatDateTime(row.event.startsAt)} – {formatDateTime(row.event.endsAt)}
       </p>
@@ -175,6 +176,11 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           Ajouter à Google Agenda
         </a>
       </p>
+      {manage ? (
+        <a className="btn primary" href={`/emploi-du-temps?seance=${row.event.id}&courriel=1#courriel`}>
+          Envoyer un e-mail
+        </a>
+      ) : null}
       {viewer?.role === "admin" ? (
         <form method="post" action="/api/integrations/canaux">
           <input type="hidden" name="eventId" value={row.event.id} />
@@ -184,5 +190,41 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         </form>
       ) : null}
     </div>
+  );
+}
+
+function EventPhoto({ title, location }: { title: string; location: string }) {
+  const text = `${title} ${location}`.toLowerCase();
+  const photo = text.includes("minecraft")
+    ? {
+        src: "/images/ift/novembre-numerique-minecraft.jpg",
+        width: 1280,
+        height: 824,
+        alt: "Visuel de la compétition Minecraft Education, Novembre Numérique et Instant Togo",
+        caption: "Compétition Minecraft Education. © Institut français du Togo",
+      }
+    : text.includes("médiath") || text.includes("mediathe") || text.includes("fablab")
+      ? {
+          src: "/images/ift/mediatheque.jpg",
+          width: 1280,
+          height: 854,
+          alt: "Intérieur de la médiathèque de l'Institut français du Togo",
+          caption: "Médiathèque, lieu des ateliers numériques. © Institut français du Togo",
+        }
+      : text.includes("jimi") || text.includes("magic") || text.includes("scène") || text.includes("scene")
+        ? {
+            src: "/images/ift/scene-exterieure.jpg",
+            width: 1280,
+            height: 854,
+            alt: "Scène extérieure couverte de l'Institut français du Togo",
+            caption: "Scène extérieure. © Institut français du Togo",
+          }
+        : null;
+  if (!photo) return null;
+  return (
+    <figure className="hero-photo">
+      <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} />
+      <figcaption className="muted">{photo.caption}</figcaption>
+    </figure>
   );
 }

@@ -1,5 +1,7 @@
 import { Notice } from "@/components/chrome";
+import { PlanFields } from "@/components/plan-fields";
 import { OfflineEventForm } from "@/components/offline";
+import { lomeParts } from "@/lib/format";
 import { listCommunities } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
@@ -53,18 +55,7 @@ export default async function NewEvent({ searchParams }: { searchParams: Promise
             Description
             <textarea name="description" maxLength={2000} />
           </label>
-          <label>
-            Début
-            <input name="startsAt" type="datetime-local" required />
-          </label>
-          <label>
-            Fin
-            <input name="endsAt" type="datetime-local" required />
-          </label>
-          <label>
-            Lieu
-            <input name="location" required defaultValue="Institut français du Togo" />
-          </label>
+          <PlanFields day={lomeParts(new Date()).key} />
           <label>
             Visible dans l'agenda public
             <select name="isPublic" defaultValue="true">
