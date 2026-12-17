@@ -1,7 +1,8 @@
 import { HubiMascot } from "./mascot";
 import { Nav } from "./nav";
 import { roleLabel, type Viewer } from "@/lib/types";
-import { errorText } from "@/lib/format";
+
+export { Notice } from "./flash";
 
 export function Shell({ viewer, children }: { viewer: Viewer | null; children: React.ReactNode }) {
   const base = [
@@ -50,16 +51,6 @@ export function Shell({ viewer, children }: { viewer: Viewer | null; children: R
       </div>
       <Nav items={[...base, { href: "/plus", label: "Plus" }]} variant="bottom" />
     </div>
-  );
-}
-
-export function Notice({ code }: { code?: string }) {
-  const text = errorText(code);
-  if (!text) return null;
-  return (
-    <p className="notice" role="alert">
-      {text}
-    </p>
   );
 }
 

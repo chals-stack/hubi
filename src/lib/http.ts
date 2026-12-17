@@ -31,14 +31,15 @@ export function wantsJson(request: Request) {
 
 export function finish(
   request: Request,
-  result: { error?: string; redirectTo?: string; status?: number; data?: unknown },
+  result: { error?: string; redirectTo?: string; status?: number; data?: unknown; ok?: string },
 ) {
   if (!wantsJson(request) && result.redirectTo) {
     const target = new URL(safeNext(result.redirectTo), "http://hubi.local");
     if (result.error) target.searchParams.set("erreur", result.error);
+    else if (result.ok) target.searchParams.set("ok", result.ok);
     return new Response(null, {
       status: 303,
-      headers: { location: `${target.pathname}${target.search}` },
+      headers: { location: `${target.pathname}${target.search}${target.hash}` },
     });
   }
   if (result.error) {

@@ -4,7 +4,7 @@ import { getCommunity, listEvents, listReferents } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { canManageCommunity, canSeeReferents, readViewer } from "@/lib/session";
 
-export default async function CommunityPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string }> }) {
+export default async function CommunityPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const { id } = await params;
   const query = await searchParams;
   const viewer = await readViewer();
@@ -23,7 +23,7 @@ export default async function CommunityPage({ params, searchParams }: { params: 
   const people = canSeeReferents(viewer, id) ? await listReferents(db, id) : [];
   return (
     <div className="stack">
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <header className="page-head">
         <p className="kicker">{community.neighborhood}</p>
         <div className="title-row">

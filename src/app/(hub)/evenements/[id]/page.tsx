@@ -1,5 +1,5 @@
 import { Badge, Notice } from "@/components/chrome";
-import { formatDateTime, toDateTimeLocal } from "@/lib/format";
+import { formatDateTime, sourceLabel, toDateTimeLocal } from "@/lib/format";
 import { getEvent, listRegistrations, registrationCount } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { canManageCommunity, readViewer } from "@/lib/session";
@@ -7,7 +7,7 @@ import { aiConfigured } from "@/lib/ai";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { shareLink } from "@/lib/whatsapp";
 
-export default async function EventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string }> }) {
+export default async function EventPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const { id } = await params;
   const query = await searchParams;
   const viewer = await readViewer();
@@ -26,7 +26,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const share = shareLink(`Bonjour Hubi, je veux des nouvelles de : ${row.event.title}`);
   return (
     <div className="stack">
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <header className="page-head">
         <p className="kicker">{row.communityName}</p>
         <div className="title-row">
@@ -77,7 +77,8 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           <ul>
             {names.map((person) => (
               <li key={person.id}>
-                {person.displayName} · {person.source}
+                {person.displayName}
+                <span className={person.source === "whatsapp" ? "tag ok" : "tag"}>{sourceLabel(person.source)}</span>
               </li>
             ))}
           </ul>

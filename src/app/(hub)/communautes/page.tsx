@@ -4,7 +4,7 @@ import { listCommunities, listPublicCommunities } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
 
-export default async function CommunitiesPage({ searchParams }: { searchParams: Promise<{ q?: string; erreur?: string }> }) {
+export default async function CommunitiesPage({ searchParams }: { searchParams: Promise<{ q?: string; erreur?: string; ok?: string }> }) {
   const query = await searchParams;
   const viewer = await readViewer();
   const { db } = await ensureReady();
@@ -28,7 +28,7 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
   return (
     <div className="stack">
       <SnapshotCache storeKey="communautes" data={directorySnapshot} />
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <header className="page-head">
         <p className="kicker">Registre</p>
         <div className="title-row">
@@ -62,6 +62,9 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
         <h2>{viewer?.role === "admin" ? "Toutes les fiches" : "Annuaire public"}</h2>
         <p className="demo-note">Données de démonstration, personnes fictives.</p>
         <div className="grid-cards two">
+          {shown.filter((row) => viewer?.role !== "responsable" || row.id !== viewer.communityId).length === 0 ? (
+            <p className="empty-state">Aucune communauté ne correspond à cette recherche.</p>
+          ) : null}
           {shown
             .filter((row) => viewer?.role !== "responsable" || row.id !== viewer.communityId)
             .map((row) => (

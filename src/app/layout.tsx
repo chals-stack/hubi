@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import { connection } from "next/server";
+import { HashScroll, SubmitPulse } from "@/components/flash";
 import { OfflineBridge } from "@/components/offline";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -72,6 +73,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Aller au contenu
         </a>
         <OfflineBridge />
+        <SubmitPulse />
+        <HashScroll />
         {children}
       </body>
     </html>

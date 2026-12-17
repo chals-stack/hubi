@@ -4,7 +4,7 @@ import { listCommunities } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
 
-export default async function NewEvent({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function NewEvent({ searchParams }: { searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const query = await searchParams;
   const viewer = await readViewer();
   if (!viewer || viewer.role === "visiteur") {
@@ -24,7 +24,7 @@ export default async function NewEvent({ searchParams }: { searchParams: Promise
     <div className="stack">
       <h1>Planifier un événement</h1>
       <p className="muted">Hors ligne, le formulaire reste sur cet appareil et part au retour du réseau.</p>
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <div className="card pad">
         <OfflineEventForm>
           {viewer.role === "admin" ? (

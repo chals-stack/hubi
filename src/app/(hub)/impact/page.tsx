@@ -7,7 +7,7 @@ import { impactStats } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
 
-export default async function ImpactPage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function ImpactPage({ searchParams }: { searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const query = await searchParams;
   const viewer = await readViewer();
   if (!viewer) redirect("/connexion?suivant=/impact");
@@ -21,24 +21,28 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
   const max = Math.max(1, ...stats.byMonth.map((item) => item.participants), ...stats.byCommunity.map((item) => item.count));
   return (
     <div className="stack">
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <header>
         <p className="kicker">Impact</p>
         <h1>{viewer?.role === "responsable" ? "Votre communauté" : "Rapport d'activité"}</h1>
         <p className="lead">Les totaux additionnent les séances marquées comme tenues. Ils servent au bilan, pas à comparer les communautés.</p>
       </header>
-      <section className="stats">
+      <section className="stats" aria-label="Chiffres clés">
         <article className="card pad stat">
-          <strong>{stats.eventsDone}</strong>Séances tenues
+          <strong>{stats.eventsDone}</strong>
+          <span className="stat-label">Séances tenues</span>
         </article>
         <article className="card pad stat">
-          <strong>{stats.participants}</strong>Participations
+          <strong>{stats.participants}</strong>
+          <span className="stat-label">Participations</span>
         </article>
         <article className="card pad stat">
-          <strong>{stats.youth}</strong>Jeunes rejoints
+          <strong>{stats.youth}</strong>
+          <span className="stat-label">Jeunes rejoints</span>
         </article>
         <article className="card pad stat">
-          <strong>{stats.activeCommunities}</strong>Communautés actives
+          <strong>{stats.activeCommunities}</strong>
+          <span className="stat-label">Communautés actives</span>
         </article>
       </section>
       {viewer?.role === "admin" ? (
@@ -50,11 +54,12 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
       )}
       <section className="card pad stack">
         <h2>Participations par mois</h2>
+        {stats.byMonth.length === 0 ? <p className="empty-state">Aucune séance tenue à répartir.</p> : null}
         <div className="bars">
           {stats.byMonth.map((item) => (
             <div className="bar" key={item.label}>
               <span>{item.label}</span>
-              <div className="track" aria-hidden="true">
+              <div className="track" role="img" aria-label={`${item.participants} participations en ${item.label}`}>
                 <i style={{ width: `${Math.round((item.participants / max) * 100)}%` }} />
               </div>
               <span>{item.participants}</span>
@@ -64,14 +69,15 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
       </section>
       <section className="card pad stack">
         <h2>Par communauté</h2>
+        {stats.byCommunity.length === 0 ? <p className="empty-state">Aucune participation enregistrée.</p> : null}
         <div className="bars">
           {stats.byCommunity.map((item) => (
-            <div key={item.name}>
+            <div className="bar-block" key={item.name}>
               <div className="between">
                 <span>{item.name}</span>
                 <strong>{item.count}</strong>
               </div>
-              <div className="track" aria-hidden="true">
+              <div className="track" role="img" aria-label={`${item.count} participations pour ${item.name}`}>
                 <i style={{ width: `${Math.round((item.count / max) * 100)}%` }} />
               </div>
             </div>
@@ -80,26 +86,34 @@ export default async function ImpactPage({ searchParams }: { searchParams: Promi
       </section>
       <section className="card pad stack">
         <h2>Récit</h2>
-        {narrative ? <p className="pre">{narrative}</p> : <p>Pas encore de récit. Le bouton ci-dessous le prépare à partir des chiffres.</p>}
+        {narrative ? <p className="pre">{narrative}</p> : <p className="empty-state">Pas encore de récit. Le bouton ci-dessous le prépare à partir des chiffres.</p>}
         {source ? <p className="muted">{source === "ia" ? "Rédigé avec l'IA, sans changer les totaux." : "Rédigé en mode démo local. Ajoutez AI_GATEWAY_API_KEY pour passer par Vercel AI Gateway."}</p> : null}
         {viewer && viewer.role !== "visiteur" ? (
-          <form method="post" action="/api/ai/rapport">
-            <button className="primary" type="submit">
-              {aiConfigured() ? "Rédiger avec l'IA" : "Rédiger en mode démo"}
-            </button>
-          </form>
+          <div className="row">
+            <form method="post" action="/api/ai/rapport">
+              <button className="primary" type="submit">
+                {aiConfigured() ? "Rédiger avec l'IA" : "Rédiger en mode démo"}
+              </button>
+            </form>
+            <a className="btn soft" href="/api/export/rapport">
+              Télécharger le PDF
+            </a>
+            <a className="btn ghost" href="/impact/rapport">
+              Version imprimable
+            </a>
+          </div>
         ) : (
-          <p>Connectez-vous comme responsable ou admin pour préparer le récit.</p>
+          <div className="stack">
+            <p>Le récit et le PDF sont ouverts aux comptes responsable et admin.</p>
+            <a className="btn ghost" href="/impact/rapport">
+              Version imprimable
+            </a>
+          </div>
         )}
-        {viewer && viewer.role !== "visiteur" ? (
-          <a className="btn soft" href="/api/export/rapport">
-            Télécharger le PDF
-          </a>
-        ) : null}
-        <a href="/impact/rapport">Version imprimable</a>
       </section>
       <section className="stack">
         <h2>Séances comptées</h2>
+        {stats.recent.length === 0 ? <p className="empty-state">Aucune séance tenue dans ce périmètre.</p> : null}
         {stats.recent.map((event) => (
           <p key={event.id}>
             <a href={`/evenements/${event.id}`}>{event.title}</a>

@@ -54,7 +54,7 @@ export async function createCommunity(db: AppDb, viewer: Viewer, fields: Record<
     updatedAt: new Date(),
   });
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "communaute.creer", entity: "communaute", entityId: id, detail: name });
-  return { redirectTo: `/communautes/${id}` };
+  return { redirectTo: `/communautes/${id}`, ok: "communaute" };
 }
 
 export async function updateCommunity(db: AppDb, viewer: Viewer, id: string, fields: Record<string, string>) {
@@ -82,7 +82,7 @@ export async function updateCommunity(db: AppDb, viewer: Viewer, id: string, fie
     })
     .where(eq(communities.id, id));
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "communaute.modifier", entity: "communaute", entityId: id, detail: name });
-  return { redirectTo: `/communautes/${id}` };
+  return { redirectTo: `/communautes/${id}`, ok: "fiche" };
 }
 
 export async function createReferent(db: AppDb, viewer: Viewer, fields: Record<string, string>) {
@@ -116,7 +116,7 @@ export async function createReferent(db: AppDb, viewer: Viewer, fields: Record<s
     entityId: id,
     detail: "Contact de référent enregistré avec consentement.",
   });
-  return { redirectTo: `/communautes/${communityId}` };
+  return { redirectTo: `/communautes/${communityId}`, ok: "referent" };
 }
 
 export async function createEvent(db: AppDb, viewer: Viewer, fields: Record<string, string>) {
@@ -150,7 +150,7 @@ export async function createEvent(db: AppDb, viewer: Viewer, fields: Record<stri
     updatedAt: new Date(),
   });
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "evenement.creer", entity: "evenement", entityId: id, detail: title });
-  return { redirectTo: `/evenements/${id}`, data: { id } };
+  return { redirectTo: `/evenements/${id}`, ok: "evenement", data: { id } };
 }
 
 export async function updateEvent(db: AppDb, viewer: Viewer, id: string, fields: Record<string, string>) {
@@ -181,7 +181,7 @@ export async function updateEvent(db: AppDb, viewer: Viewer, id: string, fields:
     })
     .where(eq(events.id, id));
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "evenement.modifier", entity: "evenement", entityId: id, detail: title });
-  return { redirectTo: `/evenements/${id}` };
+  return { redirectTo: `/evenements/${id}`, ok: "suivi" };
 }
 
 export async function registerForEvent(db: AppDb, viewer: Viewer, fields: Record<string, string>) {
@@ -209,7 +209,7 @@ export async function registerForEvent(db: AppDb, viewer: Viewer, fields: Record
     entityId: eventId,
     detail: "Inscription avec prénom et consentement.",
   });
-  return { redirectTo: `/evenements/${eventId}` };
+  return { redirectTo: `/evenements/${eventId}`, ok: "inscrit" };
 }
 
 export async function saveReport(db: AppDb, viewer: Viewer, fields: Record<string, string>) {
@@ -242,7 +242,7 @@ export async function saveReport(db: AppDb, viewer: Viewer, fields: Record<strin
     entityId: eventId,
     detail: draft.source === "ia" ? "Compte rendu préparé avec l'IA." : "Compte rendu préparé en mode démo.",
   });
-  return { redirectTo: `/evenements/${eventId}`, data: { source: draft.source } };
+  return { redirectTo: `/evenements/${eventId}`, ok: "compte-rendu", data: { source: draft.source } };
 }
 
 export async function createConvention(db: AppDb, viewer: Viewer, fields: Record<string, string>) {
@@ -271,7 +271,7 @@ export async function createConvention(db: AppDb, viewer: Viewer, fields: Record
     updatedAt: new Date(),
   });
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "convention.creer", entity: "convention", entityId: id, detail: referenceCode });
-  return { redirectTo: `/conventions/${id}` };
+  return { redirectTo: `/conventions/${id}`, ok: "convention" };
 }
 
 export async function updateConvention(db: AppDb, viewer: Viewer, id: string, fields: Record<string, string>) {
@@ -291,7 +291,7 @@ export async function updateConvention(db: AppDb, viewer: Viewer, id: string, fi
     })
     .where(eq(conventions.id, id));
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "convention.modifier", entity: "convention", entityId: id, detail: title });
-  return { redirectTo: `/conventions/${id}` };
+  return { redirectTo: `/conventions/${id}`, ok: "convention-maj" };
 }
 
 export async function writeNarrative(db: AppDb, viewer: Viewer) {
@@ -317,7 +317,7 @@ export async function writeNarrative(db: AppDb, viewer: Viewer) {
     entity: "impact",
     detail: draft.source === "ia" ? "Récit préparé avec l'IA." : "Récit préparé en mode démo.",
   });
-  return { redirectTo: "/impact", data: { source: draft.source } };
+  return { redirectTo: "/impact", ok: "recit", data: { source: draft.source } };
 }
 
 export async function runNotion(db: AppDb, viewer: Viewer, action: string) {
@@ -330,7 +330,16 @@ export async function runNotion(db: AppDb, viewer: Viewer, action: string) {
     entity: "integration",
     detail: result.mode === "demo" ? "Simulation Notion." : "Échange Notion.",
   });
-  return { redirectTo: "/integrations", data: result };
+  if (result.mode === "erreur") return { error: "service", redirectTo: "/integrations" };
+  const ok =
+    action === "import"
+      ? result.mode === "demo"
+        ? "notion-import-demo"
+        : "notion-import"
+      : result.mode === "demo"
+        ? "notion-export-demo"
+        : "notion-export";
+  return { redirectTo: "/integrations", ok, data: result };
 }
 
 export async function runSlack(db: AppDb, viewer: Viewer, fields: Record<string, string>) {
@@ -351,7 +360,7 @@ export async function runSlack(db: AppDb, viewer: Viewer, fields: Record<string,
   if (text.length < 4) return { error: "champs", redirectTo: "/integrations" };
   await postSlack(db, text);
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "slack.annonce", entity: "integration", detail: "Annonce préparée." });
-  return { redirectTo: eventId ? `/evenements/${eventId}` : "/integrations" };
+  return { redirectTo: eventId ? `/evenements/${eventId}` : "/integrations", ok: "annonce" };
 }
 
 export async function runPublish(db: AppDb, viewer: Viewer, fields: Record<string, string>) {
@@ -373,14 +382,14 @@ export async function runPublish(db: AppDb, viewer: Viewer, fields: Record<strin
   await postSlack(db, text);
   await publishChannels(db, text);
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "canaux.annonce", entity: "integration", detail: "Annonce envoyée aux canaux." });
-  return { redirectTo: eventId ? `/evenements/${eventId}` : "/integrations" };
+  return { redirectTo: eventId ? `/evenements/${eventId}` : "/integrations", ok: "annonce" };
 }
 
 export async function saveNotionDatabase(db: AppDb, viewer: Viewer, fields: Record<string, string>) {
   if (viewer.role !== "admin") return { error: "interdit", status: 403, redirectTo: "/integrations" };
   const value = (fields.notionDatabaseId ?? "").replace(/[^a-fA-F0-9-]/g, "").slice(0, 40);
   await saveSetting(db, "notion_database_id", value);
-  return { redirectTo: "/integrations" };
+  return { redirectTo: "/integrations", ok: "notion-reglage" };
 }
 
 export async function applyOffline(db: AppDb, viewer: Viewer, fields: Record<string, string>) {

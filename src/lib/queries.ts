@@ -138,6 +138,24 @@ export async function listWhatsappMessages(db: AppDb, phone: string) {
     .limit(80);
 }
 
+export async function listWhatsappSignups(db: AppDb, communityId?: string) {
+  const filters = [eq(registrations.source, "whatsapp")];
+  if (communityId) filters.push(eq(events.communityId, communityId));
+  return db
+    .select({
+      id: registrations.id,
+      displayName: registrations.displayName,
+      eventId: registrations.eventId,
+      eventTitle: events.title,
+      createdAt: registrations.createdAt,
+    })
+    .from(registrations)
+    .innerJoin(events, eq(events.id, registrations.eventId))
+    .where(and(...filters))
+    .orderBy(desc(registrations.createdAt))
+    .limit(5);
+}
+
 export async function impactStats(db: AppDb, communityId?: string) {
   const filters = communityId ? eq(events.communityId, communityId) : undefined;
   const rows = await db.select().from(events).where(filters);

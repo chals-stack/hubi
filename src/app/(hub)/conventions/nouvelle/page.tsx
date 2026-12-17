@@ -3,7 +3,7 @@ import { listCommunities } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
 
-export default async function NewConvention({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function NewConvention({ searchParams }: { searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const query = await searchParams;
   const viewer = await readViewer();
   if (viewer?.role !== "admin") {
@@ -18,7 +18,7 @@ export default async function NewConvention({ searchParams }: { searchParams: Pr
   return (
     <div className="stack">
       <h1>Nouvelle convention</h1>
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <form className="card pad stack" method="post" action="/api/conventions">
         <label>
           Communauté
