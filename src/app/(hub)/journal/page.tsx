@@ -22,6 +22,7 @@ export default async function JournalPage() {
         <h1>Journal</h1>
         <p className="lead">Connexions, conventions, exports et échanges avec les outils branchés. Les coordonnées ne sont pas recopiées ici.</p>
       </header>
+      {rows.length === 0 ? <p className="empty-state">Aucune action enregistrée pour le moment.</p> : null}
       <ol className="stack">
         {rows.map((row) => (
           <li key={row.id} className="card pad">

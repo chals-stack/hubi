@@ -147,7 +147,60 @@ export function errorText(code: string | undefined) {
       return "Le texte n'a pas pu être préparé. Réessayez dans un instant.";
     case "sync":
       return "Une partie des éléments hors ligne n'a pas pu être envoyée.";
+    case "service":
+      return "Le service n'a pas répondu. Le journal des échanges garde le détail.";
+    case "horaires":
+      return "Ce créneau est hors des horaires publiés pour cet espace. L'accueil et la médiathèque sont ouverts du mardi au samedi. Le lundi est fermé, et le dimanche ne figure pas dans les programmes 2026.";
     default:
       return "";
   }
+}
+
+export function okText(code: string | undefined) {
+  switch (code) {
+    case "communaute":
+      return "La communauté est enregistrée.";
+    case "fiche":
+      return "La fiche est à jour.";
+    case "referent":
+      return "Le référent est ajouté, avec son consentement.";
+    case "evenement":
+      return "L'événement est dans l'agenda.";
+    case "suivi":
+      return "Le suivi est enregistré.";
+    case "inscrit":
+      return "Inscription confirmée. Le prénom est dans la liste.";
+    case "compte-rendu":
+      return "Le compte rendu est prêt.";
+    case "convention":
+      return "La convention est dans le registre.";
+    case "convention-maj":
+      return "La convention est à jour.";
+    case "recit":
+      return "Le récit du rapport est prêt.";
+    case "notion-import-demo":
+      return "Mode démo : la fiche d'exemple est dans l'annuaire. Aucun appel Notion.";
+    case "notion-import":
+      return "L'import Notion est terminé.";
+    case "notion-export-demo":
+      return "Mode démo : les fiches sont préparées dans Hubi. Rien n'est parti vers Notion.";
+    case "notion-export":
+      return "L'export Notion est terminé.";
+    case "notion-reglage":
+      return "L'identifiant de la base Notion est enregistré.";
+    case "annonce":
+      return "L'annonce est notée. En mode démo, aucun message n'est publié hors de Hubi.";
+    case "courriel":
+      return "L'e-mail est parti. L'envoi est noté dans le journal.";
+    case "courriel-demo":
+      return "Mode démo : le message est enregistré dans Hubi. Aucun e-mail n'est parti.";
+    default:
+      return "";
+  }
+}
+
+export function sourceLabel(source: string) {
+  if (source === "whatsapp") return "WhatsApp";
+  if (source === "hubi") return "Portail";
+  return source;
 }

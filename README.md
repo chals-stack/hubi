@@ -4,7 +4,7 @@ Hubi est le portail des communautés tech accompagnées par l'Institut français
 
 Le nom vient de l'idée d'un hub : ce qui est prévu dans Hubi se retrouve dans l'agenda, et le canal WhatsApp permet de consulter, s'inscrire ou envoyer un court compte rendu sans être à l'aise avec un nouvel outil.
 
-Les données livrées avec l'application sont fictives. Elles décrivent des communautés imaginées à Lomé pour la démonstration.
+Les communautés et les séances livrées avec l'application reprennent des informations publiques de l'Institut français du Togo et des communautés tech du Togo. Les comptes de connexion restent des comptes de démonstration. Les présences ne sont pas inventées.
 
 ## Fonctions
 
@@ -26,7 +26,7 @@ Les trois comptes sont créés au premier démarrage. Leurs mots de passe sont g
 | Rôle | Adresse | Ce que la personne voit |
 | --- | --- | --- |
 | Admin Institut | admin@hubi.tg | Tout, y compris conventions et journal |
-| Responsable communauté | responsable@hubi.tg | TogoDev Community, pas les conventions |
+| Responsable communauté | responsable@hubi.tg | Les Pros De La Tech, pas les conventions |
 | Visiteur public | visiteur@hubi.tg | Annuaire et agenda, sans coordonnées |
 
 L'agenda et l'annuaire sont aussi consultables sans compte. Créer une séance ou s'inscrire demande une connexion.
@@ -49,6 +49,9 @@ Voir `.env.example`.
 | `BETTER_AUTH_SECRET` | Facultatif. Sinon généré et stocké. |
 | `AI_GATEWAY_API_KEY` | Vercel AI Gateway. Absente : rédaction locale. |
 | `AI_GATEWAY_MODEL` | Modèle `fournisseur/modèle`. Défaut : `google/gemini-3.5-flash-lite`. |
+| `RESEND_API_KEY` | Envoi d'e-mail via Resend. Absente, et sans SMTP : mode démo. |
+| `EMAIL_FROM` | Expéditeur. Requis pour un envoi réel. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Alternative SMTP. Port 465 : TLS direct. |
 | `NOTION_TOKEN` | Jeton d'intégration Notion. |
 | `NOTION_DATABASE_ID` | Base Notion. Peut aussi être saisi dans Intégrations. |
 | `SLACK_WEBHOOK_URL` | Webhook entrant Slack. |

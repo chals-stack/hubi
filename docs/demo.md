@@ -14,13 +14,13 @@ Page de connexion. Montrer les trois comptes affichés.
 
 1. Entrer comme **visiteur**. L'agenda et l'annuaire s'ouvrent. Ouvrir une communauté : pas de téléphone.
 2. Taper `/conventions` : écran fermé.
-3. Se déconnecter, entrer comme **Kodjo**, responsable de TogoDev. La liste ne propose que sa communauté à modifier. Les autres fiches restent un annuaire sans contacts.
+3. Se déconnecter, entrer comme **Kodjo**, responsable de Les Pros De La Tech. La liste ne propose que sa communauté à modifier. Les autres fiches restent un annuaire sans contacts.
 
 ## 1:00 — Une séance, de bout en bout (70 s)
 
 Rester sur Kodjo ou repasser admin, au choix. Plus simple pour la suite : **admin**.
 
-1. Agenda, mois de décembre. Ouvrir **Atelier React pour débutants**.
+1. Emploi du temps, semaine du 19 décembre. Ouvrir **Tech Meetup #6 × Notion Fest**. Montrer que le samedi est ouvert et que le lundi est fermé.
 2. Montrer le lieu, l'heure, les prénoms déjà inscrits.
 3. Ouvrir une séance passée, par exemple le meetup Lomé.js. Montrer le total, les jeunes, et le compte rendu.
 4. Coller une note brute d'une ligne et cliquer **Préparer**. Dire clairement : « Sans clé, c'est le mode démo. Les chiffres viennent du registre, le texte se relit. Avec AI Gateway, le même bouton appelle le modèle. »

@@ -5,7 +5,7 @@ import { getConvention } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
 
-export default async function ConventionPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string }> }) {
+export default async function ConventionPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const { id } = await params;
   const query = await searchParams;
   const viewer = await readViewer();
@@ -29,7 +29,7 @@ export default async function ConventionPage({ params, searchParams }: { params:
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "convention.voir", entity: "convention", entityId: id, detail: row.convention.referenceCode });
   return (
     <div className="stack">
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <header className="page-head">
         <p className="kicker">{row.convention.referenceCode}</p>
         <div className="title-row">

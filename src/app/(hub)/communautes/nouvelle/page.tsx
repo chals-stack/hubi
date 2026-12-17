@@ -1,7 +1,7 @@
 import { Notice } from "@/components/chrome";
 import { readViewer } from "@/lib/session";
 
-export default async function NewCommunity({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function NewCommunity({ searchParams }: { searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const query = await searchParams;
   const viewer = await readViewer();
   if (viewer?.role !== "admin") {
@@ -15,7 +15,7 @@ export default async function NewCommunity({ searchParams }: { searchParams: Pro
   return (
     <div className="stack">
       <h1>Nouvelle communauté</h1>
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <form className="stack card pad" method="post" action="/api/communautes">
         <label>
           Nom

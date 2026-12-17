@@ -110,15 +110,32 @@ export function OfflineLibrary() {
 
 export function OfflineBridge() {
   const [offline, setOffline] = useState(false);
+  const [pending, setPending] = useState(0);
   const [note, setNote] = useState("");
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
+    let cancelled = false;
+    const readPending = async () => {
+      try {
+        const db = await openDb();
+        const count = await new Promise<number>((resolve) => {
+          const tx = db.transaction("outbox", "readonly");
+          const request = tx.objectStore("outbox").count();
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => resolve(0);
+        });
+        if (!cancelled) setPending(count);
+      } catch {
+        if (!cancelled) setPending(0);
+      }
+    };
     const refresh = () => setOffline(!navigator.onLine);
     refresh();
     const flush = async () => {
+      await readPending();
       if (!navigator.onLine) return;
       try {
         const db = await openDb();
@@ -130,6 +147,7 @@ export function OfflineBridge() {
         });
         if (!items.length) {
           setNote("");
+          setPending(0);
           return;
         }
         const response = await fetch("/api/sync", {
@@ -143,26 +161,45 @@ export function OfflineBridge() {
         }
         const writer = db.transaction("outbox", "readwrite");
         for (const item of items) writer.objectStore("outbox").delete(item.id);
-        setNote("Les éléments préparés hors ligne sont partis.");
+        await new Promise<void>((resolve) => {
+          writer.oncomplete = () => resolve();
+          writer.onerror = () => resolve();
+        });
+        setPending(0);
+        setNote("Les éléments préparés hors ligne sont synchronisés.");
       } catch {
         setNote("");
       }
     };
+    const onOutbox = () => {
+      readPending().catch(() => undefined);
+    };
     window.addEventListener("online", refresh);
     window.addEventListener("offline", refresh);
     window.addEventListener("online", flush);
+    window.addEventListener("hubi-outbox", onOutbox);
     flush().catch(() => undefined);
     return () => {
+      cancelled = true;
       window.removeEventListener("online", refresh);
       window.removeEventListener("offline", refresh);
       window.removeEventListener("online", flush);
+      window.removeEventListener("hubi-outbox", onOutbox);
     };
   }, []);
 
-  const text = offline ? "Hors ligne. L'agenda déjà ouvert reste disponible sur cet appareil." : note;
+  if (!offline && !note) return null;
+  const waiting = pending > 0 ? ` ${pending} action${pending > 1 ? "s" : ""} en attente d'envoi.` : "";
   return (
-    <p className={text ? "offline-flag" : "offline-flag quiet"} role="status">
-      {text || "En ligne"}
+    <p className="offline-flag" role="status">
+      {offline ? (
+        <>
+          Hors ligne. L'agenda et l'annuaire déjà ouverts restent sur cet appareil.{waiting}{" "}
+          <a href="/hors-ligne">Voir la copie locale</a>
+        </>
+      ) : (
+        note
+      )}
     </p>
   );
 }
@@ -185,11 +222,12 @@ export function OfflineEventForm({ children }: { children: ReactNode }) {
       createdAt: Date.now(),
     } satisfies OutboxItem);
     setQueued(true);
+    window.dispatchEvent(new Event("hubi-outbox"));
   }
   return (
     <form className="stack" method="post" action="/api/evenements" onSubmit={onSubmit}>
       {children}
-      {queued ? <p role="status">Brouillon gardé sur cet appareil. Il sera envoyé au retour de la connexion.</p> : null}
+      {queued ? <p className="notice ok" role="status">Brouillon gardé sur cet appareil. Il partira au retour de la connexion.</p> : null}
       <button className="primary" type="submit">
         Enregistrer l'événement
       </button>

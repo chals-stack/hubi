@@ -5,7 +5,8 @@ import { listConventions } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
 
-export default async function ConventionsPage() {
+export default async function ConventionsPage({ searchParams }: { searchParams: Promise<{ filtre?: string }> }) {
+  const query = await searchParams;
   const viewer = await readViewer();
   if (viewer?.role !== "admin") {
     return (
@@ -17,6 +18,13 @@ export default async function ConventionsPage() {
   }
   const { db } = await ensureReady();
   const rows = await listConventions(db);
+  const filtre = query.filtre === "echeance" || query.filtre === "echue" || query.filtre === "actives" ? query.filtre : "toutes";
+  const shown = rows.filter((row) => {
+    if (filtre === "echeance") return row.state === "expiring";
+    if (filtre === "echue") return row.state === "expired";
+    if (filtre === "actives") return row.state === "active";
+    return true;
+  });
   await audit(db, { actorId: viewer.id, actorLabel: viewer.name, action: "convention.liste", entity: "convention", detail: "Consultation du registre des conventions." });
   return (
     <div className="stack">
@@ -30,6 +38,21 @@ export default async function ConventionsPage() {
         </div>
         <p className="lead">Dates, échéances et pièces. Une alerte apparaît 45 jours avant la fin, sauf autre délai sur la fiche.</p>
       </header>
+      <div className="chips">
+        {(
+          [
+            ["toutes", "Toutes"],
+            ["echeance", "Échéance proche"],
+            ["echue", "Échues"],
+            ["actives", "En cours"],
+          ] as const
+        ).map(([value, label]) => (
+          <a key={value} className="chip" href={value === "toutes" ? "/conventions" : `/conventions?filtre=${value}`} aria-current={filtre === value ? "page" : undefined}>
+            {label}
+          </a>
+        ))}
+      </div>
+      {shown.length === 0 ? <p className="empty-state">Aucune convention pour ce filtre.</p> : null}
       <div className="card pad" style={{ overflowX: "auto" }}>
         <table className="table">
           <thead>
@@ -41,15 +64,23 @@ export default async function ConventionsPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {shown.map((row) => (
               <tr key={row.convention.id}>
                 <td>
+                  <span className="cell-label">Référence</span>
                   <a href={`/conventions/${row.convention.id}`}>{row.convention.referenceCode}</a>
                   <div className="muted">{row.convention.title}</div>
                 </td>
-                <td>{row.communityName}</td>
-                <td>{formatDay(row.convention.expiresOn)}</td>
                 <td>
+                  <span className="cell-label">Communauté</span>
+                  {row.communityName}
+                </td>
+                <td>
+                  <span className="cell-label">Échéance</span>
+                  {formatDay(row.convention.expiresOn)}
+                </td>
+                <td>
+                  <span className="cell-label">État</span>
                   <Badge value={row.state} />
                 </td>
               </tr>

@@ -31,10 +31,12 @@ export function LoginForm({ accounts, next }: { accounts: Account[]; next: strin
           <button
             key={account.email}
             type="button"
-            className="account"
+            className={email === account.email ? "account is-on" : "account"}
+            aria-pressed={email === account.email}
             onClick={() => {
               setEmail(account.email);
               setPassword(account.password);
+              setError("");
             }}
           >
             <strong>{account.personName}</strong>
@@ -53,7 +55,11 @@ export function LoginForm({ accounts, next }: { accounts: Account[]; next: strin
           Mot de passe
           <input name="password" type="text" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
         </label>
-        {error ? <p role="alert">{error}</p> : null}
+        {error ? (
+          <p className="notice" role="alert">
+            {error}
+          </p>
+        ) : null}
         <button className="primary" type="submit" disabled={pending}>
           {pending ? "Connexion…" : "Se connecter"}
         </button>

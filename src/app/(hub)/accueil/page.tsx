@@ -5,7 +5,7 @@ import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
 import { roleLabel } from "@/lib/types";
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const query = await searchParams;
   const viewer = await readViewer();
   const { db } = await ensureReady();
@@ -15,7 +15,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   const expiring = viewer?.role === "admin" ? (await listConventions(db)).filter((row) => row.state !== "active") : [];
   return (
     <div className="stack">
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <header className="hero">
         <p className="kicker">Institut français du Togo</p>
         <h1>{viewer ? `Bonjour ${viewer.name.split(" ")[0]}` : "Le hub des communautés"}</h1>
@@ -25,27 +25,48 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             : "Agenda et annuaire sont ouverts. Connectez-vous pour inscrire quelqu'un ou tenir le registre."}
         </p>
       </header>
+      <figure className="hero-photo">
+        <img
+          src="/images/ift/facade.jpg"
+          width={474}
+          height={316}
+          alt="Bâtiment bleu de l'Institut français du Togo, fresque et bannière INSTITUT FRANÇAIS Togo"
+        />
+        <figcaption className="muted">Institut français du Togo, Lomé. Avenue du Général de Gaulle.</figcaption>
+      </figure>
+      <section className="card pad stack">
+        <p className="kicker">Votre gestion en 3 clics</p>
+        <h2>De l'emploi du temps à l'e-mail</h2>
+        <ol className="steps">
+          <li>Choisir un créneau du mardi au samedi.</li>
+          <li>Ouvrir « Envoyer un e-mail » : invitation, rappel, salle ou compte rendu déjà remplis.</li>
+          <li>Confirmer. Sans clé Resend ou SMTP, rien ne part et l'envoi est noté.</li>
+        </ol>
+        <a className="btn primary" href="/emploi-du-temps">
+          Ouvrir l'emploi du temps
+        </a>
+      </section>
       <section className="stats" aria-label="Chiffres clés">
         <article className="card pad stat">
           <strong>{stats.eventsDone}</strong>
-          Séances tenues
+          <span className="stat-label">Séances tenues</span>
         </article>
         <article className="card pad stat">
           <strong>{stats.participants}</strong>
-          Participations
+          <span className="stat-label">Participations</span>
         </article>
         <article className="card pad stat">
           <strong>{stats.youth}</strong>
-          Jeunes rejoints
+          <span className="stat-label">Jeunes rejoints</span>
         </article>
         <article className="card pad stat">
           <strong>{stats.activeCommunities}</strong>
-          Communautés actives
+          <span className="stat-label">Communautés actives</span>
         </article>
       </section>
       <section className="card pad stack">
         <h2>Prochains rendez-vous</h2>
-        {upcoming.length === 0 ? <p>Rien de prévu pour le moment.</p> : null}
+        {upcoming.length === 0 ? <p className="empty-state">Rien de prévu pour le moment.</p> : null}
         {upcoming.map((row) => (
           <a key={row.event.id} className="event-line" href={`/evenements/${row.event.id}`}>
             <strong>{row.event.title}</strong>
@@ -54,14 +75,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             </span>
           </a>
         ))}
-        <a className="btn soft" href="/agenda">
-          Ouvrir l'agenda
-        </a>
+        <div className="row">
+          <a className="btn soft" href="/agenda">
+            Ouvrir l'agenda
+          </a>
+          <a className="btn ghost" href="/integrations">
+            Canal WhatsApp
+          </a>
+        </div>
       </section>
       {viewer?.role === "admin" ? (
         <section className="card pad stack">
           <h2>Conventions à surveiller</h2>
-          {expiring.length === 0 ? <p>Aucune échéance proche.</p> : null}
+          {expiring.length === 0 ? <p className="empty-state">Aucune échéance proche.</p> : null}
           {expiring.map((row) => (
             <p key={row.convention.id}>
               <Badge value={row.state} /> {row.convention.referenceCode} · {row.communityName} · échéance {row.convention.expiresOn}
@@ -82,7 +108,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           Se connecter
         </a>
       ) : null}
-      <p className="muted">Données de démonstration, personnes fictives.</p>
+      <section className="photo-grid two">
+        <figure>
+          <img src="/images/ift/batiments-jardins.jpg" width={1280} height={854} alt="Bâtiments et jardins de l'Institut français du Togo, panneau bleu Institut Français" />
+          <figcaption className="muted">Bâtiments et jardins. © Institut français du Togo</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/ift/novembre-numerique-minecraft.jpg" width={1280} height={824} alt="Visuel de la compétition Minecraft Education, Novembre Numérique et Instant Togo" />
+          <figcaption className="muted">Compétition Minecraft Education, Novembre Numérique. © Institut français du Togo</figcaption>
+        </figure>
+      </section>
+      <p className="muted">Communautés et séances : informations publiques. Les comptes de connexion restent des comptes de démonstration. Les présences ne sont chiffrées que si elles ont été saisies.</p>
     </div>
   );
 }

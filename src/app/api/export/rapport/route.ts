@@ -25,6 +25,7 @@ export async function GET() {
     narrative,
     stats,
     lines,
+    includeConventions: viewer.role === "admin",
   });
   await audit(db, {
     actorId: viewer.id,

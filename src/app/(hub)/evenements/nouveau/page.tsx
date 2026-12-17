@@ -1,10 +1,12 @@
 import { Notice } from "@/components/chrome";
+import { PlanFields } from "@/components/plan-fields";
 import { OfflineEventForm } from "@/components/offline";
+import { lomeParts } from "@/lib/format";
 import { listCommunities } from "@/lib/queries";
 import { ensureReady } from "@/lib/ready";
 import { readViewer } from "@/lib/session";
 
-export default async function NewEvent({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function NewEvent({ searchParams }: { searchParams: Promise<{ erreur?: string; ok?: string }> }) {
   const query = await searchParams;
   const viewer = await readViewer();
   if (!viewer || viewer.role === "visiteur") {
@@ -24,7 +26,7 @@ export default async function NewEvent({ searchParams }: { searchParams: Promise
     <div className="stack">
       <h1>Planifier un événement</h1>
       <p className="muted">Hors ligne, le formulaire reste sur cet appareil et part au retour du réseau.</p>
-      <Notice code={query.erreur} />
+      <Notice code={query.erreur} ok={query.ok} />
       <div className="card pad">
         <OfflineEventForm>
           {viewer.role === "admin" ? (
@@ -53,18 +55,7 @@ export default async function NewEvent({ searchParams }: { searchParams: Promise
             Description
             <textarea name="description" maxLength={2000} />
           </label>
-          <label>
-            Début
-            <input name="startsAt" type="datetime-local" required />
-          </label>
-          <label>
-            Fin
-            <input name="endsAt" type="datetime-local" required />
-          </label>
-          <label>
-            Lieu
-            <input name="location" required defaultValue="Institut français du Togo" />
-          </label>
+          <PlanFields day={lomeParts(new Date()).key} />
           <label>
             Visible dans l'agenda public
             <select name="isPublic" defaultValue="true">

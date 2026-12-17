@@ -25,7 +25,7 @@ export default function PrivacyPage() {
           Le bouton qui prépare un compte rendu ou le récit du bilan peut envoyer le texte des notes et les totaux déjà affichés à un service d'intelligence artificielle, via Vercel AI Gateway, uniquement quand une clé est configurée. Ce service reçoit le texte à reformuler, pas les mots de passe, pas les conventions, pas les numéros de téléphone. Sans clé, Hubi rédige sur son propre serveur et n'envoie rien à l'extérieur. Le résultat reste une proposition : les chiffres du registre ne sont pas modifiés.
         </p>
         <h2>Démonstration</h2>
-        <p>Les communautés, les référents et les présences livrés avec Hubi sont fictifs. Ils servent à essayer l'outil, pas à décrire des personnes réelles.</p>
+        <p>Les communautés et les séances livrées avec Hubi reprennent des pages publiques de l'Institut français du Togo et des communautés. Les comptes de connexion restent fictifs. Aucun référent n'est préchargé. Les présences ne sont chiffrées que lorsqu'elles sont saisies, avec consentement.</p>
       </section>
       <p>
         <a href="/connexion">Retour à la connexion</a>

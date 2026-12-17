@@ -87,6 +87,7 @@ export const communities = pgTable("communities", {
   status: text("status").notNull(),
   neighborhood: text("neighborhood").notNull(),
   audience: text("audience").notNull(),
+  links: text("links").notNull().default(""),
   isPublic: boolean("is_public").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
